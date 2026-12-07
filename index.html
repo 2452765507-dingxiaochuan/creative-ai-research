@@ -747,8 +747,8 @@ function needsLegacyNotice() {
   return false;
 }
 
-function currentChangePrefix() {
-  return activeProfile === legacyId ? changePrefix : personalChangePrefix + (activeProfile || guestId) + ':';
+function studyChangePrefix(profile) {
+  return profile === legacyId ? changePrefix : personalChangePrefix + (profile || guestId) + ':';
 }
 
 function chooseProfile(id) {
@@ -785,12 +785,12 @@ function applyStudy(state, field, id, value) {
   }
 }
 
-function readStudy() {
-  const prefix = currentChangePrefix();
+function readProfileStudy(profile) {
+  const prefix = studyChangePrefix(profile);
   let base = parseStudy({});
-  persistent = true;
+  let stored = true;
   try {
-    const original = activeProfile === legacyId ? localStorage.getItem(storeKey) : null;
+    const original = profile === legacyId ? localStorage.getItem(storeKey) : null;
     if (original) {
       try { base = parseStudy(JSON.parse(original)); } catch {}
     }
@@ -808,23 +808,30 @@ function readStudy() {
       } catch {}
     }
   } catch {
-    persistent = false;
+    stored = false;
   }
   for (const [key,{field,id,value}] of unsaved) {
     if (!key.startsWith(prefix)) continue;
     applyStudy(base,field,id,value);
-    persistent = false;
+    stored = false;
   }
-  study = base;
+  return {data:base, stored};
+}
+
+function readStudy() {
+  const current = readProfileStudy(activeProfile);
+  study = current.data;
+  persistent = current.stored;
 }
 
 function writeStudy(field, id, value) {
   applyStudy(study,field,id,value);
-  const key = currentChangePrefix() + field + ':' + id;
+  const prefix = studyChangePrefix(activeProfile);
+  const key = prefix + field + ':' + id;
   try {
     localStorage.setItem(key,JSON.stringify(value));
     unsaved.delete(key);
-    persistent = ![...unsaved.keys()].some(item => item.startsWith(currentChangePrefix()));
+    persistent = ![...unsaved.keys()].some(item => item.startsWith(prefix));
   } catch {
     unsaved.set(key,{field,id,value});
     persistent = false;
@@ -847,8 +854,10 @@ function announce(text) {
 
 readStudy();
 window.addEventListener('storage', event => {
+  const guestChange = activeName() && readRoute().page === 'study' &&
+    event.key?.startsWith(studyChangePrefix(guestId));
   if (event.key !== null && !(activeProfile === legacyId && event.key === storeKey) &&
-      !event.key.startsWith(currentChangePrefix())) return;
+      !event.key.startsWith(studyChangePrefix(activeProfile)) && !guestChange) return;
   readStudy();
   updateSaved();
   if (!['note','study-file'].includes(document.activeElement?.id)) render();
@@ -1052,7 +1061,7 @@ function openProfiles() {
   profileDialog.innerHTML = '<div class="profile-dialog-heading"><h2 id="profile-title">学习档案</h2>' +
     '<button type="button" class="profile-link" data-close-profile>关闭</button></div>' +
     (options ? '<ul class="profile-list">' + options + '</ul>' : '') +
-    profileForm('dialog') + '<p>姓名和学习进度保存在当前浏览器。' +
+    profileForm('dialog') + '<p>同一浏览器可切换已有姓名。学习记录随网页地址和浏览器保存。' +
     (needsLegacyNotice() ? '旧收藏、已读和笔记会归入第一个姓名档案。' : '') + '</p>' +
     '<button type="button" class="profile-link" data-guest>访客浏览</button>';
   profileDialog.showModal();
@@ -1078,6 +1087,15 @@ function collections(route, saved) {
     '</section>';
 }
 
+function guestRecovery() {
+  const {data} = readProfileStudy(guestId);
+  const counts = [Object.keys(data.viewed).length, data.saved.length, data.read.length, Object.keys(data.notes).length];
+  if (!counts.some(Boolean)) return '';
+  return '<section class="guest-recovery" aria-label="恢复访客记录"><p><strong>这台浏览器有访客记录</strong>' +
+    '<span>浏览 ' + counts[0] + ' 条 · 收藏 ' + counts[1] + ' 条 · 已读 ' + counts[2] + ' 条 · 笔记 ' + counts[3] + ' 条</span></p>' +
+    '<button class="button" type="button" data-merge-guest>合并到当前姓名</button></section>';
+}
+
 function studyBox(route) {
   const extra = new Set([...study.saved, ...study.read, ...Object.keys(study.notes), ...Object.keys(study.viewed)]
     .filter(id => !byId.has(id))).size;
@@ -1089,10 +1107,11 @@ function studyBox(route) {
     '</h2><p>已读 <strong>' + numberRead + '</strong> 条 · 已收藏 <strong>' + saved.length +
     '</strong> 条 · <a href="' + historyURL + '">已浏览 <strong>' + numberVisited + '</strong> 条</a></p></div>' +
     '<button class="button" type="button" data-switch-profile>' + (name ? '切换姓名' : '选择姓名') + '</button></section>' +
-    collections(route,saved) +
+    (name ? guestRecovery() : '') + collections(route,saved) +
     '<div class="tools"><button class="button primary" data-export>导出学习记录</button>' +
     '<button class="button" data-import>导入学习记录</button><input id="study-file" aria-label="选择学习备份文件" type="file" accept=".json,application/json" hidden></div>' +
-    '<p id="import-result" class="notice" role="status">备份保留姓名、收藏、浏览记录、已读和笔记。笔记冲突时保留当前版本。' +
+    '<p class="notice">更换设备、浏览器或从桌面版迁移时，请在原入口导出学习记录，然后在这里导入。</p>' +
+    '<p id="import-result" class="notice" role="status">' +
     (extra ? ' 备份含 ' + extra + ' 条当前资料库以外的记录。' : '') +
     (persistent ? '' : ' 浏览器存储不可用，请导出当前记录以备保存。') + '</p>';
 }
@@ -1657,6 +1676,34 @@ function downloadStudy() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function mergeStudy(incoming) {
+  readStudy();
+  const conflicts = Object.keys(incoming.notes)
+    .filter(id => Object.hasOwn(study.notes,id) && study.notes[id] !== incoming.notes[id]).length;
+  for (const field of ['saved','read']) {
+    for (const id of incoming[field]) if (!study[field].includes(id)) writeStudy(field,id,true);
+  }
+  for (const [id,time] of Object.entries(incoming.viewed)) {
+    if (!study.viewed[id] || time > study.viewed[id]) writeStudy('viewed',id,time);
+  }
+  for (const [id,note] of Object.entries(incoming.notes)) {
+    if (!Object.hasOwn(study.notes,id)) writeStudy('notes',id,note);
+  }
+  updateSaved();
+  render({focus:true});
+  return conflicts;
+}
+
+function mergeGuestStudy() {
+  if (!activeName()) return;
+  const conflicts = mergeStudy(readProfileStudy(guestId).data);
+  const outcome = document.querySelector('#import-result');
+  if (outcome) outcome.textContent = (persistent
+    ? '访客记录已合并到 ' + activeName() + ' 的档案。'
+    : '访客记录已合并到本次会话。浏览器存储不可用，请立即导出备份。') +
+    (conflicts ? ' 已保留 ' + conflicts + ' 条现有笔记。' : '');
+}
+
 async function importStudy(file) {
   const destination = activeProfile;
   try {
@@ -1676,24 +1723,13 @@ async function importStudy(file) {
       }
       if (activeName() !== importedName) return;
     }
-    readStudy();
-    const conflicts = Object.keys(incoming.notes).filter(id => Object.hasOwn(study.notes,id) && study.notes[id] !== incoming.notes[id]).length;
-    for (const field of ['saved','read']) {
-      for (const id of incoming[field]) if (!study[field].includes(id)) writeStudy(field,id,true);
-    }
-    for (const [id,time] of Object.entries(incoming.viewed)) {
-      if (!study.viewed[id] || time > study.viewed[id]) writeStudy('viewed',id,time);
-    }
-    for (const [id,note] of Object.entries(incoming.notes)) {
-      if (!Object.hasOwn(study.notes,id)) writeStudy('notes',id,note);
-    }
-    updateSaved();
-    render({focus:true});
+    const conflicts = mergeStudy(incoming);
     const outcome = document.querySelector('#import-result');
     if (outcome) {
       const visits = Object.keys(incoming.viewed).filter(id => byId.has(id)).length;
       outcome.textContent = '导入成功。已合并到' + (activeName() ? ' ' + activeName() + ' 的档案。' : '访客档案。') +
         (visits ? ' 浏览记录已合并，可用上方「浏览记录」查看。' : '') +
+        (!persistent ? ' 浏览器存储不可用，请立即导出备份。' : '') +
         (conflicts ? ' 已保留 ' + conflicts + ' 条现有笔记。' : '');
     }
   } catch (error) {
@@ -1797,6 +1833,7 @@ main.addEventListener('click', event => {
   if (!button) return;
   if (button.hasAttribute('data-export')) return downloadStudy();
   if (button.hasAttribute('data-import')) return document.querySelector('#study-file').click();
+  if (button.hasAttribute('data-merge-guest')) return mergeGuestStudy();
   const operation = button.dataset.save ? 'save' : button.dataset.read ? 'read' : '';
   const id = button.dataset[operation];
   if (!byId.has(id)) return;
