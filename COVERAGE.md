@@ -43,3 +43,19 @@
 以公开项目页、活动实录或制作资料确认实际发生、目标对象、参与方式、执行角色和可学做法。奖项等级和类别从主办方核对，项目自报成效注明发布者。同一项目若获多项奖，仍使用一个项目 ID。只公开可追溯的图片、图纸和视频入口，标明发布者或作者。
 
 网站、完整公开档案、搜索索引与需要授权的档案，覆盖能力不同。索引只用于找线索，证据缺失时暂缓。平台站内全部内容、未公开奖项材料、未公布的项目结果和旧年长尾仍有待补查。
+
+## 创意内容平台逐站补查
+
+从编辑策划、设计团队采访、现场报道到机构发布，逐份核对身份和资料能支持的事实。课程只读取公开目录、讲师资料、试看片标识与公开回顾。进入付费区的内容留在原站。下表记录本轮通过主创、品牌、场地及同期资料回溯后纳入的研究。
+
+| 入口 | 适合研究什么 | 本轮入库去向 |
+| --- | --- | --- |
+| [TOPYS／Minds](https://www.topys.cn/minds/all_class) | 中文主创和品牌经营的演讲、圆桌与公开访谈。 | [Fotografiska](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1C-939) 与 [三顿半](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1C-934)。沿场馆、设计团队与品牌采访核实。 |
+| [SocialBeta](https://socialbeta.com/article/109987) | 品牌店、快闪和活动的现场入口。 | [三顿半](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1C-934)。该站提供空间线索，结构由执行方材料确认。 |
+| [gooood 谷德设计网](https://www.gooood.cn/en/learning-from-nature-exhibition-curation-and-design-by-cable.htm) | 空间、展陈、材料、模型和图纸。 | [深圳师法自然](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1C-935)。策展团队原文与馆方展期、实际报道对读。 |
+| [JDN](https://www.japandesign.ne.jp/interview/d2c-2/) | 日本设计师访谈、现场观察与制作调整。 | [Drawn Planets](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1B-592)。现场实录、展示方和主办方结项解释绘画到多屏体验。 |
+| [ADFEST](https://www.adfest.com/Home/News/detail.html?id=12749) · [Heypop](https://heypop.kr/n/126443/) | 亚太已落地项目和韩国空间传播。 | [Hearing 1945](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1B-593)。核对品牌项目、声学制作方与原发视频，区分修复与生成。 |
+| [It’s Nice That 公开分享](https://www.youtube.com/watch?v=EBKt83ayyYE) · [Creative Boom](https://www.creativeboom.com/work/how-fieldwork-facility-turned-va-east-storehouse-into-a-working-operating-system-for-culture/) | 设计团队现场分享，品牌系统、导视及使用流程。 | [V&A East Storehouse](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1C-936)。馆方开放预约步骤、体验要求与实际导视原案均可查。 |
+| [Event Marketer](https://www.eventmarketer.com/article/nba-all-star-2026-la-crossover-activations/) · [BizBash](https://www.bizbash.com/experiential-marketing/industry-innovators-2026-google) | 企业活动、场内用户任务、现场资源和供应商角色。 | [Google NBA Search Bar](https://2452765507-dingxiaochuan.github.io/creative-ai-research/#case/1A-987)。结合展馆、NBA 和装置执行方确认受众路径。 |
+
+同期还检查数英、广告门、AXIS、Campaign Brief Asia、Design Anthology、D&AD、SEGD 及 Creative Review 的公开样例。只有名单、公开预告或制作流程未能互证的条目暂留线索。关键主张优先连到具体原始页面，视频只按已核范围使用。
